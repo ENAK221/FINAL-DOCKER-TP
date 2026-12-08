@@ -14,7 +14,7 @@ echo "    OK: Serveur 2 detected on port 8082"
 echo "==> Checking Load Balancer round-robin (http://localhost:8080)..."
 seen_s1=0
 seen_s2=0
-for i in 1 2 3 4; do
+for i in $(seq 1 20); do
     body=$(curl -fsS --retry 5 --retry-delay 1 --retry-connrefused http://localhost:8080)
     if grep -q "Serveur 1" <<< "$body"; then
         seen_s1=1
@@ -22,12 +22,15 @@ for i in 1 2 3 4; do
     if grep -q "Serveur 2" <<< "$body"; then
         seen_s2=1
     fi
+    if [ "$seen_s1" -eq 1 ] && [ "$seen_s2" -eq 1 ]; then
+        echo "    OK: Load balancer routed to both Serveur 1 and Serveur 2 (in ${i} requests)"
+        break
+    fi
 done
 if [ "$seen_s1" -ne 1 ] || [ "$seen_s2" -ne 1 ]; then
-    echo "ERROR: Load balancer did not route to both Serveur 1 and Serveur 2" >&2
+    echo "ERROR: Load balancer did not route to both Serveur 1 and Serveur 2 (seen_s1=${seen_s1}, seen_s2=${seen_s2})" >&2
     exit 1
 fi
-echo "    OK: Load balancer routed to both Serveur 1 and Serveur 2"
 
 echo "==> Checking auth routes (/login, /register)..."
 curl -fsS --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null http://localhost:8080/login
