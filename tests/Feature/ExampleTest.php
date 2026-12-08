@@ -16,4 +16,13 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_the_welcome_page_displays_the_configured_server_label(): void
+    {
+        config(['app.server_label' => 'Serveur 1']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeText('Serveur 1');
+    }
 }

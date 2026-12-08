@@ -7,15 +7,15 @@ C'est une application Laravel 12 avec authentification (Laravel Breeze, Blade) :
 page d'accueil, inscription, connexion, tableau de bord et profil. Elle utilise une base
 **MySQL**.
 
-Le dépôt ne contient **aucun fichier Docker** : c'est à vous de les écrire.
+La stack Docker Compose est définie dans `compose.yaml`, avec une image PHP personnalisée.
 
 ## Ce qui vous est fourni
 
-| Élément | Rôle |
-|---|---|
-| L'application Laravel | À faire tourner telle quelle, sans modifier le code (sauf `welcome.blade.php`, étape 5) |
-| `.env.example` | Modèle de configuration, à dupliquer en `.env` et à compléter (étape 4) |
-| `conf/php-fpm/www.conf` | Configuration du serveur applicatif PHP-FPM, à intégrer à votre image PHP |
+| Élément                 | Rôle                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| L'application Laravel   | À faire tourner telle quelle, sans modifier le code (sauf `welcome.blade.php`, étape 5) |
+| `.env.example`          | Modèle de configuration, à dupliquer en `.env` et à compléter (étape 4)                 |
+| `conf/php-fpm/www.conf` | Configuration du serveur applicatif PHP-FPM, à intégrer à votre image PHP               |
 
 ## Ce dont l'application a besoin
 
@@ -42,3 +42,10 @@ Le seed crée un compte de test : `test@example.com` / `password`.
 - `/` : page d'accueil, avec les liens **Log in** et **Register** en haut à droite
 - `/register` puis `/login` : inscription et connexion
 - `/dashboard` : accessible une fois connecté
+
+## Bonus — Mailpit
+
+Mailpit capture les e-mails de test sans les envoyer à de vraies adresses. Les deux services PHP utilisent son serveur SMTP (`mailpit:1025`).
+
+- Interface de consultation : <http://localhost:8025>
+- Pour vérifier l'envoi, demandez une réinitialisation de mot de passe depuis `/forgot-password`, puis consultez le message dans Mailpit.
